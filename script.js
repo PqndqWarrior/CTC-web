@@ -98,3 +98,15 @@ decaTabs.forEach((tab) => tab.addEventListener("click", () => {
   document.querySelector("#deca-title").textContent = tab.dataset.title;
   document.querySelector("#deca-copy").textContent = tab.dataset.copy;
 }));
+
+const speakerVideos = document.querySelectorAll(".speaker-live video");
+if (speakerVideos.length) {
+  const speakerVideoObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      const video = entry.target;
+      if (entry.isIntersecting) video.play().catch(() => {});
+      else video.pause();
+    });
+  }, { threshold: 0.35 });
+  speakerVideos.forEach((video) => speakerVideoObserver.observe(video));
+}
