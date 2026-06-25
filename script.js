@@ -1,33 +1,34 @@
-const typed = document.querySelector("#typed-phrase");
-const phrases = typed ? JSON.parse(typed.dataset.phrases || '["build skills.","spark ideas.","grow confidence.","open doors."]') : [];
-let phraseIndex = 0;
-let charIndex = phrases[0]?.length || 0;
-let deleting = true;
-
-function typeLoop() {
-  const phrase = phrases[phraseIndex];
-  if (deleting) {
-    charIndex--;
-    typed.textContent = phrase.slice(0, Math.max(0, charIndex));
-    if (charIndex <= 0) {
-      deleting = false;
-      phraseIndex = (phraseIndex + 1) % phrases.length;
-      setTimeout(typeLoop, 350);
-      return;
+function startTypewriter(element, delay = 1600) {
+  const phrases = JSON.parse(element.dataset.phrases || "[]");
+  let phraseIndex = 0;
+  let charIndex = phrases[0]?.length || 0;
+  let deleting = true;
+  function loop() {
+    const phrase = phrases[phraseIndex];
+    if (deleting) {
+      charIndex--;
+      element.textContent = phrase.slice(0, Math.max(0, charIndex));
+      if (charIndex <= 0) {
+        deleting = false;
+        phraseIndex = (phraseIndex + 1) % phrases.length;
+        setTimeout(loop, 350);
+        return;
+      }
+      setTimeout(loop, 42);
+    } else {
+      charIndex++;
+      element.textContent = phrases[phraseIndex].slice(0, charIndex);
+      if (charIndex >= phrases[phraseIndex].length) {
+        deleting = true;
+        setTimeout(loop, 1750);
+        return;
+      }
+      setTimeout(loop, 72);
     }
-    setTimeout(typeLoop, 42);
-  } else {
-    charIndex++;
-    typed.textContent = phrases[phraseIndex].slice(0, charIndex);
-    if (charIndex >= phrases[phraseIndex].length) {
-      deleting = true;
-      setTimeout(typeLoop, 1750);
-      return;
-    }
-    setTimeout(typeLoop, 72);
   }
+  setTimeout(loop, delay);
 }
-if (typed) setTimeout(typeLoop, 1600);
+document.querySelectorAll(".typewriter").forEach((element, index) => startTypewriter(element, 1600 + index * 500));
 
 const revealObserver = new IntersectionObserver((entries) => {
   entries.forEach((entry) => {
@@ -58,6 +59,30 @@ const countObserver = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.7 });
 document.querySelectorAll("[data-count]").forEach((el) => countObserver.observe(el));
+
+document.querySelectorAll(".magnetic-button").forEach((button) => {
+  button.addEventListener("mousemove", (event) => {
+    const rect = button.getBoundingClientRect();
+    const x = (event.clientX - rect.left - rect.width / 2) * 0.16;
+    const y = (event.clientY - rect.top - rect.height / 2) * 0.2;
+    button.style.transform = `translate(${x}px, ${y}px) scale(1.04)`;
+  });
+  button.addEventListener("mouseleave", () => {
+    button.style.transform = "";
+  });
+});
+
+document.querySelectorAll(".metric-card").forEach((card) => {
+  card.addEventListener("mousemove", (event) => {
+    const rect = card.getBoundingClientRect();
+    const rotateY = ((event.clientX - rect.left) / rect.width - 0.5) * 10;
+    const rotateX = ((event.clientY - rect.top) / rect.height - 0.5) * -10;
+    card.style.transform = `perspective(700px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-7px)`;
+  });
+  card.addEventListener("mouseleave", () => {
+    card.style.transform = "";
+  });
+});
 
 const menu = document.querySelector(".menu-toggle");
 const links = document.querySelector(".nav-links");
