@@ -128,7 +128,9 @@ let state = {
   completed: [],
   stepMistakes: 0,
   gameScore: 0,
-  feedback: null
+  feedback: null,
+  simStarted: false,
+  moving: false
 };
 
 const requestedTrack = new URLSearchParams(window.location.search).get("track");
@@ -141,7 +143,7 @@ function reset() {
   state = {
     screen: "intro", question: 0, selected: null,
     surveyScores: { healthcare: 0, business: 0, stem: 0 },
-    track: null, step: 0, completed: [], stepMistakes: 0, gameScore: 0, feedback: null
+    track: null, step: 0, completed: [], stepMistakes: 0, gameScore: 0, feedback: null, simStarted: false, moving: false
   };
   render();
 }
@@ -289,15 +291,24 @@ function renderGame() {
   const step = simulation.steps[state.step];
   const scene = state.track === "healthcare" ? renderHealthcareScene() : state.track === "business" ? renderBusinessScene() : renderStemScene();
   app.innerHTML = `<div class="screen ${state.track}-game simulation-screen">
-    <div class="simulation-heading">
-      <div><p class="scene-label">${simulation.role} simulation</p><h2>${simulation.objective}</h2><p>${simulation.prompt}</p></div>
-      <div class="objective-badge"><span>Objective</span><b>${state.completed.length} / 3 complete</b></div>
+    <div class="world-hud">
+      <div class="world-title"><span>${simulation.role} simulation</span><strong>${simulation.objective}</strong></div>
+      <button class="sound-orb" type="button" aria-label="Sound effects">♪</button>
     </div>
-    ${taskProgress()}
-    <div class="scene-card interactive-scene-card">
-      <div class="mission-strip"><span>STEP ${state.step + 1}</span><strong>${step.instruction}</strong><small>Click an object in the scene.</small></div>
-      ${scene}
-      ${state.feedback ? `<div class="feedback ${state.feedback.correct ? "success" : "miss"}"><strong>${state.feedback.correct ? `+${state.feedback.points} points · ${step.label}` : "Not yet"}</strong><p>${state.feedback.text}</p></div>` : ""}
+    <div class="world-viewport ${state.track}-world scene-step-${state.step} ${state.moving ? "world-moving" : ""}">
+      <div class="world-sky"><i></i><i></i><i></i></div>
+      <div class="world-ground"></div>
+      <div class="world-scene">${scene}</div>
+      <div class="chapter-dots">${[0,1,2].map(index => `<i class="${index <= state.step ? "active" : ""} ${index < state.completed.length ? "done" : ""}"></i>`).join("")}</div>
+      ${!state.simStarted ? `<div class="world-dialog welcome-dialog">
+        <p>Welcome to your shift</p><h2>${simulation.role}</h2><span>${simulation.prompt}</span>
+        <button class="world-button" data-action="enter-simulation" type="button">Enter the simulation <b>→</b></button>
+      </div>` : `<div class="world-dialog mission-dialog ${state.feedback ? (state.feedback.correct ? "dialog-success" : "dialog-miss") : ""}">
+        <div class="dialog-step"><span>${state.feedback?.correct ? "TASK COMPLETE" : `STEP ${state.step + 1} OF 3`}</span><b>${state.gameScore} / 150</b></div>
+        <h2>${state.feedback ? (state.feedback.correct ? step.label : "Try another move") : step.instruction}</h2>
+        <p>${state.feedback ? state.feedback.text : "Explore the scene and click the right station to act."}</p>
+        ${state.feedback?.correct ? `<div class="moving-label">Moving to the next station…</div>` : ""}
+      </div>`}
     </div>
   </div>`;
 }
@@ -346,12 +357,14 @@ function selectSimulationAction(action) {
   state.gameScore += points;
   state.feedback = { correct: true, points, text: step.success };
   state.stepMistakes = 0;
+  state.moving = true;
   renderGame();
 
   window.setTimeout(() => {
     if (state.step < simulation.steps.length - 1) {
       state.step += 1;
       state.feedback = null;
+      state.moving = false;
       renderGame();
     } else {
       transition("end");
@@ -376,6 +389,10 @@ app.addEventListener("click", (event) => {
   if (action === "begin") transition("question");
   if (action === "restart") reset();
   if (action === "start-game") transition("game");
+  if (action === "enter-simulation") {
+    state.simStarted = true;
+    renderGame();
+  }
   if (optionButton) {
     state.selected = Number(optionButton.dataset.option);
     renderQuestion();
