@@ -322,7 +322,7 @@ function renderEnd() {
     <div class="medal">${medal}</div>
     <div class="final-score"><span id="final-score">0</span><small> / 150</small></div>
     <h2>${title}</h2><p>${message}</p>
-    <div class="end-actions"><a class="primary-action" href="mailto:classroomstocareersusa@gmail.com?subject=I%20explored%20${encodeURIComponent(matches[state.track].title)}">Explore this career <b>→</b></a><button class="secondary-action" data-action="restart" type="button">Try again</button></div>
+    <div class="end-actions"><a class="primary-action" href="./explore/?track=${state.track}">Explore this career <b>→</b></a><button class="secondary-action" data-action="restart" type="button">Try again</button></div>
   </div></div>`;
   countTo(document.querySelector("#final-score"), score, 800);
 }
