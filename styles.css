@@ -6,6 +6,13 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--cream);color:var(--brown);font-family:"DM Sans",system-ui,sans-serif;font-size:16px;line-height:1.55;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 img{display:block;max-width:100%}
+button,a{-webkit-tap-highlight-color:transparent}
+.tactile-control{position:relative;isolation:isolate;overflow:hidden;transform-origin:center;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,background-color .22s ease!important}
+.tactile-control:not(.magnetic-button):hover{transform:translateY(-3px);box-shadow:0 14px 28px -18px rgba(58,33,20,.62)}
+.tactile-control:active{transform:translateY(1px) scale(.975)!important;transition-duration:.08s!important}
+.tactile-control:focus-visible{outline:3px solid rgba(195,86,63,.42);outline-offset:4px}
+.tap-ripple{position:absolute;z-index:-1;width:12px;height:12px;border-radius:50%;background:rgba(243,220,110,.55);pointer-events:none;transform:translate(-50%,-50%) scale(0);animation:tap-ripple .55s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes tap-ripple{to{opacity:0;transform:translate(-50%,-50%) scale(22)}}
 .shell{width:min(1160px,calc(100% - 48px));margin-inline:auto}
 .site-header{position:absolute;z-index:20;top:20px;left:0;right:0}
 .nav{width:min(760px,calc(100% - 40px));height:68px;padding:8px 12px 8px 20px;background:var(--yellow);border:1px solid rgba(58,33,20,.1);border-radius:999px;box-shadow:0 16px 44px -20px rgba(58,33,20,.45);display:flex;align-items:center;justify-content:space-between}
@@ -188,6 +195,8 @@ blockquote{font:500 44px/1.25 Fraunces,serif;text-align:center;max-width:900px;m
 .speakers h2{margin-bottom:22px}.speakers-intro{max-width:760px;color:var(--muted);font-size:17px;margin-bottom:45px}
 .speaker-stories{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .speaker-story{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:28px;background:#fff9ed;transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s}
+.speaker-story:after{content:"";position:absolute;z-index:3;inset:-30% auto -30% -35%;width:22%;background:rgba(255,255,255,.22);transform:skewX(-16deg);opacity:0;pointer-events:none}
+.speaker-story:hover:after{animation:card-glint .8s cubic-bezier(.22,1,.36,1)}
 .speaker-story:hover{transform:translateY(-7px);box-shadow:0 30px 50px -38px rgba(58,33,20,.7)}
 .speaker-media{position:relative;overflow:hidden;background:#e5daca}
 .speaker-media img,.speaker-media video{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.22,1,.36,1)}
@@ -201,7 +210,7 @@ blockquote{font:500 44px/1.25 Fraunces,serif;text-align:center;max-width:900px;m
 .sound-wave{display:flex;align-items:center;gap:5px;height:42px;margin-top:24px}.sound-wave b{width:5px;height:14px;border-radius:99px;background:var(--clay);animation:soundbar .8s ease-in-out infinite alternate}.sound-wave b:nth-child(2){height:30px;animation-delay:-.2s}.sound-wave b:nth-child(3){height:20px;animation-delay:-.4s}.sound-wave b:nth-child(4){height:38px;animation-delay:-.6s}.sound-wave b:nth-child(5){height:24px;animation-delay:-.3s}.sound-wave b:nth-child(6){height:34px;animation-delay:-.5s}
 .speaker-live{grid-column:2;min-height:360px;background:var(--brown);color:var(--cream)}.speaker-live .speaker-media{height:250px}.speaker-live video{filter:saturate(.92) contrast(1.03)}.live-pill{position:absolute;left:18px;top:18px;display:flex;align-items:center;gap:7px;padding:7px 11px;border-radius:99px;background:rgba(58,33,20,.82);color:white;text-transform:uppercase;letter-spacing:.12em;font-size:9px;font-weight:800}.live-pill i{width:7px;height:7px;border-radius:50%;background:#ff635b;animation:live-pulse 1.1s infinite}
 .speaker-duo{display:grid;grid-template-columns:1fr 1fr;gap:22px;padding:27px}.speaker-duo>div+div{border-left:1px solid rgba(250,244,230,.2);padding-left:22px}.speaker-duo span{color:var(--yellow)}.speaker-duo h3{font-size:25px}.speaker-duo p{color:rgba(250,244,230,.7)}
-@keyframes soundbar{to{height:8px;opacity:.55}}@keyframes live-pulse{50%{box-shadow:0 0 0 6px rgba(255,99,91,.18)}}
+@keyframes soundbar{to{height:8px;opacity:.55}}@keyframes live-pulse{50%{box-shadow:0 0 0 6px rgba(255,99,91,.18)}}@keyframes card-glint{0%{left:-35%;opacity:0}25%{opacity:1}100%{left:125%;opacity:0}}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes footer-legal-float{0%,100%{transform:translateY(0);background:rgba(250,244,230,.045)}50%{transform:translateY(-5px);background:rgba(250,244,230,.065)}}
 @keyframes metric-bob{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6px) scale(1.025)}}

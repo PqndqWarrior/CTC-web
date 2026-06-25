@@ -110,3 +110,30 @@ if (speakerVideos.length) {
   }, { threshold: 0.35 });
   speakerVideos.forEach((video) => speakerVideoObserver.observe(video));
 }
+
+const tactileSelector = [
+  "button",
+  ".primary-button",
+  ".secondary-button",
+  ".light-button",
+  ".outline-button",
+  ".nav-links .join",
+  ".cta-actions a",
+  ".moments-heading > a",
+  ".team-button",
+  ".legal-links a"
+].join(",");
+
+document.querySelectorAll(tactileSelector).forEach((control) => {
+  control.classList.add("tactile-control");
+  control.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    const rect = control.getBoundingClientRect();
+    const ripple = document.createElement("i");
+    ripple.className = "tap-ripple";
+    ripple.style.left = `${event.clientX - rect.left}px`;
+    ripple.style.top = `${event.clientY - rect.top}px`;
+    control.appendChild(ripple);
+    ripple.addEventListener("animationend", () => ripple.remove(), { once: true });
+  });
+});
